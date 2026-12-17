@@ -1,6 +1,6 @@
 # erwww.in - Project Overview
 
-<!-- blueprint:source-hash a08361b7dd1b13114d9ed78aa9a876b98db19aee1817ce4284bd091bb8d2fcb0 -->
+<!-- blueprint:source-hash 963c74efc99faea8059ff5c4b85763a07dfc1d2e3e364f4f1e504f3930e8c583 -->
 
 > Personal portfolio and writing site for Erwin Nurhaq, a frontend engineer in Jakarta.
 
