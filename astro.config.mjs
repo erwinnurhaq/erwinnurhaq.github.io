@@ -11,4 +11,8 @@ export default defineConfig({
       theme: 'github-dark',
     },
   },
+  vite: {
+    server: { allowedHosts: ['.erwww.in'] },
+    preview: { allowedHosts: ['.erwww.in'] },
+  },
 });
