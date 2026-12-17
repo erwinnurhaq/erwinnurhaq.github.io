@@ -19,13 +19,13 @@ role.
 
 Already shipped:
 
-- Home page with hero, working principles, selected work, process note, latest writing, and contact section (email, copy-email button, GitHub, LinkedIn)
+- Home page with Animus memory console (full-viewport HUD console, six-entry memory sequence menu, aria-hidden telemetry preview panels), working principles, selected work, process note, latest writing, and contact section (email, copy-email button, GitHub, LinkedIn)
 - Project collection: archive page and case-study pages backed by Markdown/MDX
 - Blog collection: year-grouped listing and post pages with older/newer navigation
 - Draft filtering so `draft: true` entries never appear on public routes or feeds
 - RSS feed, sitemap, robots.txt, and a 404 page
 - Dark/light theme toggle with OS preference detection, pre-paint theme boot, cross-tab sync, and bfcache restore
-- Vanilla JS enhancements: Jakarta clock, scroll progress bar, scroll reveal, index-card tilt, copy-email button
+- Vanilla JS enhancements: Jakarta clock, scroll progress bar, scroll reveal, memory console menu interactions, copy-email button
 - Responsive layout, skip link, visible focus styles, reduced-motion support, and no-JS fallback
 - SEO metadata: canonical URLs, Open Graph/Twitter tags, JSON-LD Person schema, favicon, and OG image
 - Static GitHub Pages deployment via GitHub Actions
@@ -62,14 +62,18 @@ freelance/contract inquiries and hiring conversations.
 
 ## 7. UI/UX - How should this look and feel?
 
-Monochrome, editorial, notebook-like design: warm dark default (`#121211`) with
-an off-white light theme (`#faf9f6`), system sans and mono type, subtle dot-grid
-paper background and grain overlay, sticky top bar with brand, navigation,
-Jakarta clock, and theme toggle. The home page opens with an asymmetric hero and
-a tilted index card, followed by ledger-style project rows, plain prose sections,
-and a contact block. Reading pages are calm and typographic with bordered case
-facts and code blocks. Copy is first-person, conversational, and direct. Motion
-is subtle and disabled under `prefers-reduced-motion`.
+Monochrome, editorial, notebook-like design with two themes: warm dark default
+(`#121211`) and off-white light theme (`#faf9f6`), system sans and mono type,
+subtle dot-grid paper background and grain overlay, sticky top bar with brand,
+navigation, Jakarta clock, and theme toggle. The home page is an Animus-style
+memory console: a full-viewport HUD console with corner ticks and scanlines, a
+six-entry memory sequence menu linked to page sections, and aria-hidden
+telemetry preview panels built from site collections. Memory-block sections
+below carry `SEQ 02` through `SEQ 06` labels and corner ticks. Accent tokens are
+bright cool cyan (`#8be9ff`) in dark theme and dark teal (`#0a6b82`) in light
+theme. Reading pages are calm and typographic with bordered case facts and code
+blocks. Copy is first-person, conversational, and direct. Motion is subtle and
+disabled under `prefers-reduced-motion`, including the preview desync animation.
 
 ## 8. Deployment - Where and how will this ship?
 

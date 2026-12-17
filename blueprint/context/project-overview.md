@@ -1,6 +1,6 @@
 # erwww.in - Project Overview
 
-<!-- blueprint:source-hash 963c74efc99faea8059ff5c4b85763a07dfc1d2e3e364f4f1e504f3930e8c583 -->
+<!-- blueprint:source-hash 9d792d785c690b0422e877ff1e8fd052b7f8ba0c1bbb9353942894eea9f65859 -->
 
 > Personal portfolio and writing site for Erwin Nurhaq, a frontend engineer in Jakarta.
 
@@ -28,7 +28,7 @@ all executable JavaScript lives in external files under `public/`.
 
 ## Features
 
-All 11 build-plan features are shipped.
+All 12 build-plan features are shipped.
 
 1. **Portfolio home page** (headline) - hero, working principles, selected work, process note, latest writing, and contact section.
 2. **Project case notes** - project collection schema, archive page, and case-study pages with role/stack/live links.
@@ -36,11 +36,12 @@ All 11 build-plan features are shipped.
 4. **Draft filtering** - `draft: true` entries excluded from public routes, listings, and feeds.
 5. **Feeds and utility pages** - RSS feed, sitemap, robots.txt, and 404 page.
 6. **Theme system** - dark/light toggle with OS preference, pre-paint boot, persistence, cross-tab sync, and bfcache restore.
-7. **Vanilla JS enhancements** - Jakarta clock, scroll progress bar, scroll reveal, index-card tilt, and copy-email button.
+7. **Vanilla JS enhancements** - Jakarta clock, scroll progress bar, scroll reveal, memory console menu interactions, and copy-email button.
 8. **SEO and metadata** - canonical URLs, Open Graph/Twitter tags, JSON-LD Person schema, favicon, and OG image.
 9. **Accessibility and responsiveness** - skip link, focus-visible styles, reduced-motion support, no-JS fallback, and mobile layout.
 10. **CSP-safe scripts** - all executable JavaScript as external files under `public/` (no inline scripts).
 11. **GitHub Pages deployment** - workflow builds with Node 22 and deploys `dist/` to GitHub Pages for `erwww.in`.
+12. **Animus memory console home page** - full-viewport HUD home console with a six-entry memory sequence menu, aria-hidden telemetry preview panels, and memory-block sections with `SEQ` labels; CSS-only and CSP-safe.
 
 ## Data model
 
@@ -105,15 +106,20 @@ freelance/contract inquiries and hiring conversations.
 Monochrome, editorial, notebook-like design: warm dark default (`#121211`) with
 an off-white light theme (`#faf9f6`), system sans and mono type, subtle dot-grid
 paper background and grain overlay, sticky top bar with brand, navigation,
-Jakarta clock, and theme toggle. Home uses an asymmetric hero and tilted index
-card, ledger-style project rows, plain prose sections, and a contact block.
-Reading pages are calm and typographic with bordered case facts and code blocks.
-Copy is first-person, conversational, and direct. Motion is subtle and disabled
-under `prefers-reduced-motion`.
+Jakarta clock, and theme toggle. The home page is an Animus-style memory console:
+a full-viewport HUD console with corner ticks and scanlines, a six-entry memory
+sequence menu linked to page sections, and aria-hidden telemetry preview panels
+built from site collections. Memory-block sections below carry `SEQ 02` through
+`SEQ 06` labels and corner ticks. Accent tokens are bright cool cyan (`#8be9ff`)
+in dark theme and dark teal (`#0a6b82`) in light theme; the preview desync
+animation is disabled under `prefers-reduced-motion`. Reading pages are calm and
+typographic with bordered case facts and code blocks. Copy is first-person,
+conversational, and direct. Motion is subtle and disabled under
+`prefers-reduced-motion`.
 
 Main routes:
 
-- `/` - portfolio home: hero, principles, selected work, process note, latest writing, contact
+- `/` - portfolio home: identity console, principles, selected work, process note, latest writing, contact
 - `/projects/` - project archive
 - `/projects/<slug>/` - project case note with role/stack/live facts
 - `/blog/` - year-grouped post listing
