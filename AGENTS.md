@@ -91,13 +91,16 @@ explicit-only `autopilot` and `continuous`.
 
 Astro static site deployed to GitHub Pages at https://erwww.in.
 
-- Dev server: `npm run dev` (http://localhost:4321)
-- Build: `npm run build` (static output to `dist/`)
-- Preview production build: `npm run preview`
+- Dev server: `bun run dev` (http://localhost:4321)
+- Build: `bun run build` (static output to `dist/`)
+- Preview production build: `bun run preview`
+
+Bun is the package manager and script runner (`bun.lock` is committed); `npm` is
+not used.
 
 No lint, typecheck, or test scripts are configured. The existing CI workflow
-(`.github/workflows/deploy.yml`) runs `npm ci` and `npm run build` on push to
-`master`.
+(`.github/workflows/deploy.yml`) runs `bun install --frozen-lockfile` and
+`bun run build` on push to `master`.
 
 Testing is opt-in. If this project does not already have a unit test runner, run
 `/tests` or `$tests` to add one and update this section with the real test
