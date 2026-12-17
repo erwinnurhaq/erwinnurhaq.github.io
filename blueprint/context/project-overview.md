@@ -28,7 +28,7 @@ all executable JavaScript lives in external files under `public/`.
 
 ## Features
 
-All 12 build-plan features are shipped.
+All 13 build-plan features are shipped.
 
 1. **Portfolio home page** (headline) - hero, working principles, selected work, process note, latest writing, and contact section.
 2. **Project case notes** - project collection schema, archive page, and case-study pages with role/stack/live links.
@@ -42,6 +42,7 @@ All 12 build-plan features are shipped.
 10. **CSP-safe scripts** - all executable JavaScript as external files under `public/` (no inline scripts).
 11. **GitHub Pages deployment** - workflow builds with Node 22 and deploys `dist/` to GitHub Pages for `erwww.in`.
 12. **Animus memory console home page** - full-viewport HUD home console with a six-entry memory sequence menu, aria-hidden telemetry preview panels, and memory-block sections with `SEQ` labels; CSS-only and CSP-safe.
+13. **Monochrome deck home page** - light monochrome full-screen deck: six scenes in one viewport, canvas perspective dot-field, scene menu, custom cursor, keyboard/wheel/hash navigation, hairline transitions, self-hosted Geist, and a flow fallback for mobile, no-JS, and reduced motion.
 
 ## Data model
 
@@ -77,8 +78,8 @@ extension) becomes the URL slug via `slugOf()`.
 
 ### Theme preference (browser `localStorage`)
 
-- key `theme` - value is `light` or `dark` only; reflected as `data-theme` on `<html>`, defaulting to dark when unset or invalid
-- absent or unavailable storage falls back to the OS color-scheme preference at boot
+- key `theme` - value is `light` or `dark` only; reflected as `data-theme` on `<html>`, defaulting to light when unset or invalid
+- a stored value always wins; storage unavailable or empty falls back to light
 
 > Content schema shapes are locked by `src/content.config.ts`; later content features should extend them there rather than duplicating validation.
 
@@ -89,9 +90,10 @@ extension) becomes the URL slug via `slugOf()`.
 - **@astrojs/mdx** - MDX content support
 - **@astrojs/rss** - RSS feed generation
 - **@astrojs/sitemap** - sitemap generation
-- **Vanilla JavaScript** - `public/main.js` interactions and `public/theme-boot.js` pre-paint theme setup
+- **Vanilla JavaScript** - `public/main.js` shared interactions, `public/home.js` home deck engine, and `public/theme-boot.js` pre-paint theme setup
+- **Geist Sans + Geist Mono** - self-hosted variable woff2 under `public/fonts/` (OFL.txt included)
 - **Hand-written CSS** - single `src/styles/global.css` using CSS custom properties
-- **Node 22 + npm** - CI runtime and `package-lock.json`
+- **Bun + Node 22** - package manager (`bun.lock`) and CI runtime
 - **GitHub Pages** - static hosting at `https://erwww.in`
 
 No UI framework, CSS framework, test runner, or lint tool is configured.
@@ -103,23 +105,28 @@ freelance/contract inquiries and hiring conversations.
 
 ## UI/UX
 
-Monochrome, editorial, notebook-like design: warm dark default (`#121211`) with
-an off-white light theme (`#faf9f6`), system sans and mono type, subtle dot-grid
-paper background and grain overlay, sticky top bar with brand, navigation,
-Jakarta clock, and theme toggle. The home page is an Animus-style memory console:
-a full-viewport HUD console with corner ticks and scanlines, a six-entry memory
-sequence menu linked to page sections, and aria-hidden telemetry preview panels
-built from site collections. Memory-block sections below carry `SEQ 02` through
-`SEQ 06` labels and corner ticks. Accent tokens are bright cool cyan (`#8be9ff`)
-in dark theme and dark teal (`#0a6b82`) in light theme; the preview desync
-animation is disabled under `prefers-reduced-motion`. Reading pages are calm and
-typographic with bordered case facts and code blocks. Copy is first-person,
-conversational, and direct. Motion is subtle and disabled under
+Monochrome, editorial, notebook-like design. Light is the default theme (`#f1f1ef`
+paper, `#0d0d0d` ink on the home page) with a monochrome dark counterpart
+(`#0b0b0b` / `#f2f2f0`); Geist Sans and Geist Mono are self-hosted, with a subtle
+dot-grid paper background and grain overlay, and a top bar holding the brand,
+navigation, Jakarta clock, and theme toggle.
+
+The home page is a full-viewport deck (desktop, fine pointer, no reduced-motion
+request): six scenes — `identity`, `principles`, `work`, `process`, `writing`,
+`contact` — switched without page scroll, a canvas perspective dot-field behind
+them whose shape morphs per scene, a hairline frame, a fixed scene menu under the
+bar, ghost numerals, a custom cursor ring, and a 1px wipe on each scene change.
+Navigation works by wheel, arrow/PageUp/Down/Home/End keys, digits 1–6, the scene
+menu, and `#hash` deep links. Phones, no-JS, and `prefers-reduced-motion` fall back
+to a normal scrolling document with the same content. Home uses strict greyscale
+with `--accent` mapped to ink; inner pages keep their accent tokens. Reading pages
+are calm and typographic with bordered case facts and code blocks. Copy is
+first-person, conversational, and direct. Motion is subtle and disabled under
 `prefers-reduced-motion`.
 
 Main routes:
 
-- `/` - portfolio home: identity console, principles, selected work, process note, latest writing, contact
+- `/` - portfolio home deck: identity, principles, selected work, process note, latest writing, contact
 - `/projects/` - project archive
 - `/projects/<slug>/` - project case note with role/stack/live facts
 - `/blog/` - year-grouped post listing
