@@ -1,19 +1,17 @@
 // Theme boot: runs synchronously in <head> so the correct theme is applied
 // before first paint (no flash). ALWAYS sets an explicit data-theme —
 // there is no "unset" state for CSS to guess about.
-// Single source of truth: localStorage value wins, else OS preference.
+// Single source of truth: localStorage value wins, else light (site default).
 // NOTE: kept as a separate external file (not inlined) because the site
 // is served with a Content-Security-Policy that blocks inline scripts.
 (function () {
   var root = document.documentElement;
   root.classList.add('js');
-  var theme = 'dark';
+  var theme = 'light';
   try {
     var saved = localStorage.getItem('theme');
     if (saved === 'light' || saved === 'dark') {
       theme = saved;
-    } else if (window.matchMedia('(prefers-color-scheme: light)').matches) {
-      theme = 'light';
     }
   } catch (e) {}
   root.setAttribute('data-theme', theme);

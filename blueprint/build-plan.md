@@ -31,3 +31,4 @@ Start with your first real slice of functionality.
 ## Planned features
 
 - [x] 12. **Animus memory console home page** - redesign the home page as an Animus-style game-menu memory console with a sequence menu, telemetry preview panel, and memory-block sections, CSS-only and CSP-safe
+- [x] 13. **Monochrome deck home page** - light monochrome full-screen deck: six scenes in one viewport, canvas perspective dot-field, scene menu, custom cursor, keyboard/wheel/hash navigation, hairline transitions, self-hosted Geist, flow fallback for mobile/no-JS/reduced motion
