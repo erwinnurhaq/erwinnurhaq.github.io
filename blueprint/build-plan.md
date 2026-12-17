@@ -30,4 +30,4 @@ Start with your first real slice of functionality.
 
 ## Planned features
 
-No planned features yet. Append new unchecked items here as the project grows.
+- [x] 12. **Animus memory console home page** - redesign the home page as an Animus-style game-menu memory console with a sequence menu, telemetry preview panel, and memory-block sections, CSS-only and CSP-safe
