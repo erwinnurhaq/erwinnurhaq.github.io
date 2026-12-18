@@ -1125,3 +1125,30 @@ html.js .reveal.in { opacity: 1; transform: none; }
   body[data-page="home"] .wipe { display: none !important; }
   html { scroll-behavior: auto; }
 }
+
+/* mobile deck-lite: one full-height scene per swipe in flow mode.
+   Mandatory snapping is required because Chromium ignores proximity for this
+   layout. The scene's snap area must match the snapport height, otherwise Chromium
+   adds an end-edge snap 63px after the start snap. Scenes whose content still
+   exceeds the snapport legitimately get that second snap, keeping their bottom
+   readable. */
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  html:not(.is-deck):has(> body[data-page="home"]) {
+    --deck-lite-topbar: 63px; /* .topbar-inner 62px + 1px border */
+    scroll-snap-type: y mandatory;
+    scroll-padding-top: var(--deck-lite-topbar);
+  }
+  html:not(.is-deck) body[data-page="home"] .scene {
+    min-height: calc(100dvh - var(--deck-lite-topbar));
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    justify-content: safe center;
+    padding: clamp(3rem, 9vh, 5rem) 0;
+  }
+  html:not(.is-deck) body[data-page="home"] .site-footer {
+    scroll-snap-align: end;
+  }
+}
