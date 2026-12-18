@@ -10,7 +10,7 @@ export interface Props {
   showFooter?: boolean;
 }
 
-const { title, description = "Erwin Nurhaq — Frontend Engineer in Jakarta. I make interfaces that feel good to use.", page = 'home', showFooter = true } = Astro.props;
+const { title, description = "Erwin Nurhaq — Frontend Engineer in Jakarta. Make interfaces that feel good to use.", page = 'home', showFooter = true } = Astro.props;
 const canonicalUrl = new URL(Astro.url.pathname, 'https://erwww.in').href;
 const folioYear = new Date().getFullYear().toString().slice(2);
 const isHomePage = page === 'home' && Astro.url.pathname === '/';
