@@ -1135,6 +1135,7 @@ html.js .reveal.in { opacity: 1; transform: none; }
     font-size: 0.72rem;
   }
   .row-meta br { display: none; }
+  .row-meta .row-role::before { content: " · "; }
   .row-meta .row-arrow { display: inline; margin-left: 0.3rem; }
   .nav .clock, .nav .hide-m { display: none; }
   .post-navigation { grid-template-columns: 1fr; }
