@@ -36,6 +36,13 @@
   var rafId = 0;
   var running = false;
   var lastFrameTs = 0;
+  var fieldStride = 1;
+  var fieldFrames = 0;
+  var fieldSlowRun = 0;
+  var fieldFastRun = 0;
+  var fieldEma = 16;
+  var fieldStartTs = 0;
+  var lastDrawTs = 0;
 
   var TR = 700;
   var pad2 = function (n) { return (n < 10 ? "0" : "") + n; };
@@ -842,9 +849,11 @@
     var dtMs = 16;
     if (lastFrameTs) dtMs = now - lastFrameTs;
     lastFrameTs = now;
+    var rawMs = dtMs;
+    if (rawMs <= 0) rawMs = 16;
+    if (rawMs > 200) rawMs = 200;
     if (dtMs <= 0) dtMs = 16;
     if (dtMs > 100) dtMs = 100;
-    var dt = Math.min(dtMs / 1000, 0.05);
     fieldTime = now / 1000;
 
     // pointer parallax lerps
@@ -867,7 +876,44 @@
         "translate3d(" + cursorX.toFixed(2) + "px," + cursorY.toFixed(2) + "px,0) translate(-50%,-50%)";
     }
 
-    drawField(fieldTime, dt);
+    // adaptive draw stride: drop canvas painting to every other rAF when the
+    // browser cannot sustain ~60fps; promote back after sustained headroom.
+    if (!fieldStartTs) fieldStartTs = now;
+    fieldFrames++;
+    fieldEma += (rawMs - fieldEma) * 0.08;
+    if (now - fieldStartTs >= 800) {
+      if (fieldStride === 1) {
+        if (fieldEma > 20) {
+          fieldSlowRun++;
+          if (fieldSlowRun >= 30) {
+            fieldStride = 2;
+            fieldSlowRun = 0;
+            fieldFastRun = 0;
+          }
+        } else {
+          fieldSlowRun = 0;
+        }
+      } else {
+        if (fieldEma < 16.5) {
+          fieldFastRun++;
+          if (fieldFastRun >= 240) {
+            fieldStride = 1;
+            fieldFastRun = 0;
+            fieldSlowRun = 0;
+          }
+        } else {
+          fieldFastRun = 0;
+        }
+      }
+    }
+
+    if (fieldStride === 1 || (fieldFrames & 1) === 0) {
+      var drawDtMs = lastDrawTs ? now - lastDrawTs : dtMs;
+      lastDrawTs = now;
+      if (drawDtMs <= 0) drawDtMs = 16;
+      if (drawDtMs > 200) drawDtMs = 200;
+      drawField(fieldTime, drawDtMs / 1000);
+    }
 
     // adaptive density: average frame time over ~45 frames
     if (ctx && dtMs < 80) {
@@ -892,6 +938,12 @@
     lastFrameTs = 0;
     frameSum = 0;
     frameSamples = 0;
+    fieldFrames = 0;
+    fieldSlowRun = 0;
+    fieldFastRun = 0;
+    fieldEma = 16;
+    fieldStartTs = 0;
+    lastDrawTs = 0;
     rafId = requestAnimationFrame(frame);
   }
   function stopLoop() {
