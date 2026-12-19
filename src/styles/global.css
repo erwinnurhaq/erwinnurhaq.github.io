@@ -199,11 +199,6 @@ body[data-page="home"] {
   --hair: rgba(242, 242, 240, 0.12);
 }
 
-body[data-page="home"] {
-  background-image: none;
-  background-size: auto;
-}
-
 /* shared CTA styles (used by 404 and inner pages) */
 .cta-row { display: flex; gap: 0.7rem; flex-wrap: wrap; align-items: center; }
 .btn {
@@ -1146,6 +1141,19 @@ html.js .reveal.in { opacity: 1; transform: none; }
   html.js .reveal { opacity: 1; transform: none; }
   body[data-page="home"] .wipe { display: none !important; }
   html { scroll-behavior: auto; }
+}
+
+/* animated field in flow mode (mobile deck-lite) */
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  html.js:not(.is-deck) body[data-page="home"] .field {
+    display: block;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
 }
 
 /* mobile deck-lite: one full-height scene per swipe in flow mode.
