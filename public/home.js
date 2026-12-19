@@ -44,6 +44,9 @@
   var fieldStartTs = 0;
   var lastDrawTs = 0;
 
+  var flowIndex = 0;
+  var flowObserver = null;
+
   var TR = 700;
   var pad2 = function (n) { return (n < 10 ? "0" : "") + n; };
 
@@ -67,12 +70,33 @@
     var reduce = !!(reduceMq && reduceMq.matches);
     return (fine || w >= 1024) && w >= 1024 && h >= 700 && !reduce;
   }
+  function flowFieldEligible() {
+    if (isDeck) return false;
+    if (!scenes.length) return false;
+    if (reduceMq && reduceMq.matches) return false;
+    var w = window.innerWidth || root.clientWidth || 0;
+    var h = window.innerHeight || root.clientHeight || 0;
+    return w > 0 && w <= 1023 && h >= 320;
+  }
+  function fieldOn() { return isDeck || flowFieldEligible(); }
+
+  function syncField() {
+    if (fieldOn()) {
+      ensureCanvas();
+      if (!isDeck) ensureFlowObserver();
+      startLoop();
+    } else {
+      stopLoop();
+      if (ctx) clearCanvas();
+    }
+  }
 
   var resizeRaf = 0;
   var resizeTimer = 0;
   function evaluateMode() {
     var on = deckEligible();
     if (on !== isDeck) setDeck(on);
+    syncField();
   }
   function onReduceChange() {
     if (reduceMq && reduceMq.matches) {
@@ -80,6 +104,7 @@
       wipeEl = null;
     }
     evaluateMode();
+    syncField();
   }
   function onResize() {
     if (!resizeRaf) {
@@ -91,10 +116,8 @@
     }
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () {
-      if (isDeck) {
-        resizeCanvas();
-        positionMenuMark();
-      }
+      if (fieldOn()) resizeCanvas();
+      if (isDeck) positionMenuMark();
     }, 140);
   }
   window.addEventListener("resize", onResize, { passive: true });
@@ -431,6 +454,7 @@
   var FAR = 26;
   var MID_Z = 8;
   var ALPHA_MAX = 0.58;
+  var FLOW_ALPHA_SCALE = 0.5; // scales field alpha in flow mode (mobile) only
   var BUCKET_LEVELS = [
     ALPHA_MAX * 1 / 6,
     ALPHA_MAX * 2 / 6,
@@ -562,15 +586,51 @@
 
   function ensureCanvas() {
     if (!fieldCanvas) return;
+    var tierChanged = false;
+    if (!isDeck && !halved) {
+      halved = true;
+      tierChanged = true;
+    }
     if (!ctx) {
       if (!fieldCanvas.getContext) return;
       try { ctx = fieldCanvas.getContext("2d"); } catch (e) { ctx = null; }
       if (!ctx) return;
       readInk();
       resizeCanvas();
-    } else if (!cols || cw !== (window.innerWidth || cw) || ch !== (window.innerHeight || ch)) {
+    } else if (tierChanged || !cols || cw !== (window.innerWidth || cw) || ch !== (window.innerHeight || ch)) {
       resizeCanvas();
     }
+  }
+
+  function seedFlowIndex() {
+    var fromHash = sceneIndexFromHash();
+    if (fromHash >= 0) {
+      flowIndex = fromHash;
+      return;
+    }
+    flowIndex = 0;
+    var mid = (window.innerHeight || root.clientHeight || 0) * 0.5;
+    for (var i = 0; i < scenes.length; i++) {
+      var rect = scenes[i].getBoundingClientRect();
+      if (rect.top <= mid && rect.bottom >= mid) {
+        flowIndex = i;
+        return;
+      }
+    }
+  }
+
+  function ensureFlowObserver() {
+    if (flowObserver || !window.IntersectionObserver || !scenes.length) return;
+    seedFlowIndex();
+    flowObserver = new IntersectionObserver(function (entries) {
+      for (var i = 0; i < entries.length; i++) {
+        var entry = entries[i];
+        if (!entry.isIntersecting) continue;
+        var idx = scenes.indexOf(entry.target);
+        if (idx >= 0) flowIndex = idx;
+      }
+    }, { rootMargin: "-50% 0px -50% 0px", threshold: 0 });
+    for (var j = 0; j < scenes.length; j++) flowObserver.observe(scenes[j]);
   }
 
   function clearCanvas() {
@@ -651,7 +711,7 @@
   }
 
   function onPointerMove(ev) {
-    if (!isDeck) return;
+    if (!fieldOn()) return;
     if (ev.pointerType === "touch") return;
     var w = window.innerWidth || cw || 1;
     var h = window.innerHeight || ch || 1;
@@ -686,7 +746,8 @@
 
   function drawField(t, dt) {
     if (!ctx) return;
-    var cfgIndex = clamp(current | 0, 0, CONFIGS.length - 1);
+    var aScale = isDeck ? 1 : FLOW_ALPHA_SCALE;
+    var cfgIndex = clamp((isDeck ? current : flowIndex) | 0, 0, CONFIGS.length - 1);
     var target = CONFIGS[cfgIndex];
     var k = 1 - Math.pow(0.001, dt);
     for (var pk = 0; pk < PARAM_KEYS.length; pk++) {
@@ -712,7 +773,7 @@
 
     var horizonY = cy - focal * Math.tan(pitch);
     if (horizonY > -2 && horizonY < h + 2) {
-      ctx.globalAlpha = 0.16;
+      ctx.globalAlpha = 0.16 * aScale;
       ctx.strokeStyle = ink;
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -826,7 +887,7 @@
     for (var b = 0; b < 6; b++) {
       var bn = bucketCounts[b];
       if (!bn) continue;
-      ctx.globalAlpha = BUCKET_LEVELS[b];
+      ctx.globalAlpha = BUCKET_LEVELS[b] * aScale;
       ctx.fillStyle = ink;
       ctx.beginPath();
       var barr = buckets[b];
@@ -842,7 +903,7 @@
   }
 
   function frame(now) {
-    if (!running || !isDeck) return;
+    if (!running || !fieldOn()) return;
     if (document.hidden) { running = false; rafId = 0; return; }
     rafId = requestAnimationFrame(frame);
 
@@ -932,7 +993,7 @@
   }
 
   function startLoop() {
-    if (running || !isDeck) return;
+    if (running || !fieldOn()) return;
     if (document.hidden) return;
     running = true;
     lastFrameTs = 0;
@@ -956,7 +1017,7 @@
       if (rafId) cancelAnimationFrame(rafId);
       rafId = 0;
       running = false;
-    } else if (isDeck) {
+    } else if (fieldOn()) {
       startLoop();
     }
   });
@@ -972,4 +1033,5 @@
 
   // Kick things off (script is deferred; DOM is ready).
   evaluateMode();
+  syncField();
 })();
